@@ -9,13 +9,63 @@
 
 */
 
+//rember: radix sort === no nums comparing, sort by individual digit places (bucketing technique)
+//number of iterations == longest number in array (so for instance in array [5, 1236, 675] the longest is 1236 so, longestNumber = 4)
+
+// helper when eg. numer = 1391, place = 0, should returns 1
+function getDigit(number, place) {
+  return Math.floor((number % Math.pow(10, place + 1)) / Math.pow(10, place))
+}
+
+//helper to get longestNumber in array. eg. array = [27, 1391, 4] should return longestNumber = 4
+function getLongestNumber(array) {
+  let longestNumber = 1;
+  let largestNumber = 0;
+
+  array.forEach(element => {
+    if(element > largestNumber) {
+      largestNumber = element;
+    }
+  });
+
+  while(Math.floor(largestNumber/Math.pow(10, longestNumber)) !== 0) {
+    longestNumber++;
+  }
+
+  return longestNumber;
+}
+
 function radixSort(array) {
-  // code goes here
+  let sorterArr = array;
+  // find longest number
+  const longestNumber = getLongestNumber(array);
+
+  //create how many buckets you need - an array of 10 arrays from (0 to 9)
+  let buckets = [[],[],[],[],[],[],[],[],[],[]];
+
+  //for loop how many iterations
+  for(let i = 0; i < longestNumber; i++) {
+    for(let j = 0; j < sorterArr.length; j++) {
+      let digit = getDigit(sorterArr[j], i);
+      buckets[digit].push(sorterArr[j]);
+    }
+
+    let afterBucketingtArr = [];
+    buckets.forEach(element => {
+      if (element.length > 0) {
+        afterBucketingtArr.push(...element)
+      }
+    });
+    sorterArr = afterBucketingtArr;
+    buckets = [[],[],[],[],[],[],[],[],[],[]];
+  }
+
+  return sorterArr;
 }
 
 // unit tests
 // do not modify the below code
-describe.skip("radix sort", function () {
+describe("radix sort", function () {
   it("should sort correctly", () => {
     const nums = [
       20,
@@ -71,6 +121,6 @@ describe.skip("radix sort", function () {
       .fill()
       .map(() => Math.floor(Math.random() * 500000));
     const ans = radixSort(nums);
-    expect(ans).toEqual(nums.sort());
+    expect(ans).toEqual(nums.sort((a, b) => a - b));
   });
 });
