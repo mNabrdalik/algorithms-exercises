@@ -4,16 +4,43 @@
 // it's up to you what to return if the object isn't found (we're not testing that)
 
 function linearSearch(id, array) {
-  // code goes here
+  for(let i = 0; i < array.length; i++) {
+    if(array[i].id === id) {
+      return array[i];
+    }
+  }
+
+  return "No result";
 }
 
+//binarySearch - array must be sorted first!
 function binarySearch(id, array) {
-  // code goes here
+  let rangeFrom = 0;
+  let rangeTo = array.length - 1;
+  let middle = Math.ceil(rangeTo / 2);
+
+  while(rangeFrom <= rangeTo) {
+    if(array[middle].id === id) {
+      return array[middle];
+    }
+
+    if(array[middle].id < id) {
+      rangeFrom = middle + 1;   
+    } else {
+      rangeTo = middle - 1;     
+    }
+
+    middle = Math.floor((rangeFrom + rangeTo) / 2);
+
+  }
+
+  return "No result";
+
 }
 
 // unit tests
 // do not modify the below code
-test.skip("linear search", function () {
+test("linear search", function () {
   const lookingFor = { id: 5, name: "Brian" };
   expect(
     linearSearch(5, [
@@ -35,7 +62,7 @@ test.skip("linear search", function () {
   ).toBe(lookingFor);
 });
 
-test.skip("binary search", function () {
+test("binary search", function () {
   const lookingFor = { id: 23, name: "Brian" };
   expect(
     binarySearch(23, [
