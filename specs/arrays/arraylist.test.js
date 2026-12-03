@@ -18,12 +18,51 @@
 */
 
 class ArrayList {
-  // code goes here
+  constructor() {
+    this.content = {};
+    this.length = 0;
+  }
+
+  push(value) {
+    this.content[this.length] = value
+    this.length++;
+  }
+
+  pop() {
+    const response = this.content[this.length - 1];
+    delete this.content[this.length - 1];
+    this.length--;
+
+    return response;
+  }
+
+  get(index) {
+    return this.content[index];
+  }
+
+  delete(index) {
+    let removedValue = this.content[index];
+    let newList = {};
+
+    for(let i = 0; i < this.length; i++) {
+      if(i !== index) {
+        if(i < index) {
+          newList[i] = this.content[i];
+        } else {
+          newList[i-1] = this.content[i];
+        }
+      }
+    }
+    this.length--;
+    this.content = newList;
+    return removedValue;
+  }
+
 }
 
 // unit tests
 // do not modify the below code
-describe.skip("ArrayList", function () {
+describe("ArrayList", function () {
   const range = (length) =>
     Array.apply(null, { length: length }).map(Number.call, Number);
   const abcRange = (length) =>
