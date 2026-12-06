@@ -22,6 +22,12 @@
   As always, you can change describe to xdescribe to prevent the unit tests from running while
   you work
 */
+class Node {
+  constructor(value) {
+    this.value = value;
+    this.next = null; // next means next node (value and next) in the list not number of this element!!!! last element always has next.null!!!
+  }
+}
 
 class LinkedList {
   constructor() {
@@ -29,60 +35,103 @@ class LinkedList {
     this.tail = null;
     this.length = 0;
   }
+
   push(value) {
     const node = new Node(value);
     this.length++;
-    if (!this.head) {
+    
+    if(this.head === null) {
       this.head = node;
+      this.tail = node;
     } else {
-      this.tail.next = node;
+      const lastElementIs = this.tail;
+      lastElementIs.next = node;
+      this.tail = node;
     }
-    this.tail = node;
   }
+
   pop() {
-    return this.delete(this.length - 1);
+    let lastElementWas = this.head.value; //default for linked list length = 1 (only one Node);
+
+    if (this.head.next === null) { //check if list has only 1 Node
+      this.length = 0;
+      this.head = null;
+      this.tail = null;
+    } else {
+      lastElementWas = this.tail.value; //last Node value
+      let current = this.head; // next Node from head (start)
+
+      while (current.next !== this.tail) {
+        current = current.next;
+      }
+
+      current.next = null; //clean next to have real tail (last element)
+      this.tail = current;  // new tail (Actually, it's the second-to-last element)
+      this.length--;
+    }
+
+    return lastElementWas;
   }
+
   _find(index) {
-    if (index >= this.length) return null;
+    if(index >= this.length) {
+      return undefined;
+    }
     let current = this.head;
-    for (let i = 0; i < index; i++) {
+
+    for(let step = 0; step < index; step++) {
       current = current.next;
     }
 
     return current;
+  
   }
+  //get(0) -> first element, get(2) -> thirfd element
   get(index) {
-    const node = this._find(index);
-    if (!node) return void 0;
-    return node.value;
+    let current = this._find(index);
+    if(current !== undefined) {
+      return current.value;
+    } else {
+      return null;
+    }
+ 
   }
+  
   delete(index) {
-    if (index === 0) {
-      const head = this.head;
-      if (head) {
-        this.head = head.next;
+    let nodeToDelete = this._find(index);
+    if (nodeToDelete === undefined) {
+      return null;
+    }
+  
+    let deletedValue;
+
+    if(index === 0) { //when deleting head (first element in the list)
+      if(this.head.next == null) {
+        deletedValue = this.pop();
       } else {
-        this.head = null;
-        this.tail = null;
+        deletedValue = this.head.value;
+        let secondNode = this.head.next;
+        this.head.value = secondNode.value;
+        this.head.next = secondNode.next;
+        this.length--;
+      }
+    } else {
+      let current = this.head;
+      while (current.next !== nodeToDelete) {
+        current = current.next;
+      }
+
+      deletedValue = nodeToDelete.value;
+
+      if(nodeToDelete.next == null) { //means lastElement in the list
+        this.pop();
+      } else {
+        current.next = nodeToDelete.next;
       }
       this.length--;
-      return head.value;
     }
-
-    const node = this._find(index - 1);
-    const excise = node.next;
-    if (!excise) return null;
-    node.next = excise.next;
-    if (!node.next) this.tail = node.next;
-    this.length--;
-    return excise.value;
-  }
-}
-
-class Node {
-  constructor(value) {
-    this.value = value;
-    this.next = null;
+    return nodeToDelete.value;
+    
   }
 }
 
