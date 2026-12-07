@@ -22,11 +22,22 @@ class Node {
     this.left = null;
     this.right = null;
   }
+
+  serialize() {
+    const ans = { value: this.value };
+    ans.left = this.left === null ? null : this.left.serialize();
+    ans.right = this.right === null ? null : this.right.serialize();
+    return ans;
+  }
 }
 
 class Tree {
   constructor() {
     this.root = null;
+  }
+
+  toObject() {
+    return this.root.serialize();
   }
 
   add(value) {
